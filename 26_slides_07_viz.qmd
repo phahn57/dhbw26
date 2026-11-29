@@ -1,0 +1,705 @@
+---
+title: "dataR_07"
+author: "Peter Hahn"
+format:
+  revealjs:
+    embed-resources: true
+    theme: [default, mystyle]
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(GGally)
+library(ggthemes)
+library(forcats)
+library(leaflet)
+library(geojsonsf)
+```
+
+# Evolution of a visualization
+
+## Data
+
+https://github.com/phahn57/evoviz/blob/0870e09500d57f9d5b497c08585dd8e4de680fce/online.csv
+
+```{r}
+germany <- geojson_sf("./data/plz-5stellig.geojson")
+```
+
+## load locally
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online <- read_csv("./data/online.csv")
+```
+
+## How to analyse before plotting?
+
+## skim
+
+```{r}
+skimr::skim(online)
+```
+
+
+## Was könnte man grafisch darstellen?
+Wie
+Welche Grafikarten gibt es?
+
+
+
+## Gallery
+![Alt text](images/geoms.png)
+
+
+## boxplot
+Was zeigt er?
+
+![Boxplot](images/boxplot.png)
+
+## simple boxplot
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        #filter(alter < 100)  |>    
+        ggplot(aes(abt, alter)) +    
+        geom_boxplot()
+```
+
+## Was können wir verbessern?
+
+::: incremental
+-   Ideen?
+-   Daten
+-   background
+-   order
+-   axis label
+-   color
+:::
+
+## simple boxplot Daten
+remove outliers
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(abt, alter)) +    
+        geom_boxplot()
+```
+
+## themes
+
+theme_grey() (default)\
+theme_bw()\
+theme_linedraw()\
+theme_light()\
+theme_dark()\
+theme_minimal()\
+theme_classic()\
+theme_void()\
+theme_test()
+
+
+
+## background
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(abt, alter)) +    
+        geom_boxplot() +   
+        theme_clean()
+```
+
+## special themes
+tvthemes::theme_simpsons()
+![Simpsons](images/simpsons_plot.png)
+
+
+## order
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter)) +       
+        geom_boxplot() +   
+        theme_clean()
+```
+
+## Axis
+
+![axes](./images/axes.png)
+
+## Name axis
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+             ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter)) +      
+        geom_boxplot() +   
+        xlab("Abteilung") + ylab("Alter, Jahre") +   
+        theme_clean()
+```
+
+## Color
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot() +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_clean()
+```
+
+## Info??
+
+[Colourcontrast](https://colourcontrast.cc/)
+
+## color palette and information
+
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+abpalette <- c(arthr = "#E69F00", clar = "#E69F00", feet = "#009E73",hand= "#56B4E9", hip = "#E69F00", knee= "#E69F00",
+shoulder = "#0072B2", spine = "#D55E00", children = "#CC79A7")
+```
+
+## with palette
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot() +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_clean() +    
+        scale_fill_manual(values = abpalette)
+```
+
+## remove legend
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette)
+```
+
+## Titel
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette)
+```
+
+## Abteilungen umbennen
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online <- online |>    
+        mutate(abteilung = case_when(
+                abt == "hand" ~ "Handchirurgie",
+                abt == "feet" ~ "Fußchirurgie",
+                abt == "shoulder" ~ "Schulterchirurgie",
+                abt == "arthr" ~ "Arthroskopie",
+                abt == "spine" ~ "kons. Wirbelsäule",
+                abt == "hip" ~ "Hüftendoprothetik",
+                abt == "knee" ~ "Knieendoprothetik",
+                abt == "clar" ~ "Clarius"
+        ))
+```
+
+## Resultat
+
+```{r}
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abteilung, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette)
+```
+
+## Die Legende ist nicht schön
+Lösung?
+
+## Lösung?
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abteilung, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette) +
+        coord_flip()
+```
+
+## Reihenfolge
+
+```{r}
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median, .desc = TRUE), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Abteilung") + ylab("Alter") +   
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette) +
+        coord_flip()
+```
+
+## Aufgabe
+
+Fügen Sie die relative Anzahl der Patienten pro Abteilung hinzu
+Anzahl BUchungen pro Abteilung/gesamte Buchungen in Prozent ohne Komma
+
+## Eigene Tabelle
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online_rel <- online |> count(abt) |>
+        mutate(rel_onl = n/(sum(n))) |> 
+        mutate(rel_onl = floor(rel_onl *100)) 
+```
+
+## mit Online Buchungen
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) + 
+        geom_col(data = online_rel, aes(x = abt, y = rel_onl, fill = abt), show.legend = FALSE) +
+        xlab("Abteilung") + ylab("Alter") +  
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") + 
+                         theme_minimal() +    
+                        scale_fill_manual(values = abpalette)
+
+```
+
+## Overlapping
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_boxplot(show.legend = FALSE) + 
+        geom_col(data = online_rel,   
+                 aes(x = abt,   
+                     y = rel_onl,   
+                     fill = abt),   
+                 show.legend = FALSE,   
+                 alpha =0.5) +
+        xlab("Abteilung") + ylab("Alter") +  
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") + 
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette)
+
+```
+
+## Violin ?
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(   
+                x = fct_reorder(abt, alter, .fun  = median), 
+                y = alter, fill = abt)) +    
+        geom_violin(show.legend = FALSE) + 
+        geom_col(data = online_rel,   
+                 aes(x = abt,   
+                     y = rel_onl,   
+                     fill = abt),   
+                 show.legend = FALSE,   
+                 alpha =0.5) +
+        xlab("Abteilung") + ylab("Alter") +  
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") + 
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette)
+
+```
+
+## Erstellen sie ein Histogramm der Altersverteilung
+
+pro Abteilung
+
+## Histogram pro Abteilung
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(alter)) +    
+        geom_histogram(aes(fill = abt)) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Alter") + ylab("Anzahl") +   
+        theme_minimal() +    
+        scale_fill_manual(values = abpalette)
+```
+
+## Histogram pro Abteilung einzeln
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(alter)) +    
+        geom_histogram(aes(fill = abt),show.legend = FALSE, binwidth = 5) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Abteilung") + ylab("Anzahl") +   
+        theme_clean() +    
+        scale_fill_manual(values = abpalette) +   
+        facet_wrap(.~abt)
+```
+
+## Alternative zum Histogram?
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online  |>     
+        filter(alter < 100)  |>    
+        ggplot(aes(alter)) +    
+        geom_density(aes(fill = abt),show.legend = FALSE, binwidth = 5) + 
+        labs(title = "Online-Daten",   
+             subtitle = "Altersverteilung nach Abteilung") +   
+        xlab("Abteilung") + ylab("Density") +   
+        theme_clean() +    
+        scale_fill_manual(values = abpalette) +   
+        facet_wrap(.~abt)
+```
+
+## Geodaten
+
+library(leaflet)
+
+## maps
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+library(leaflet)
+
+m <- leaflet() %>%
+        addTiles() %>%  # Add default OpenStreetMap map tiles
+        setView(9.0807,49.2244, zoom=10)
+m  # Print the map
+```
+
+## Einfache Marker
+Wo sind wir?
+addMarkers with long and lat
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+library(leaflet)
+
+m <- leaflet() %>%
+        addTiles() %>%  # Add default OpenStreetMap map tiles
+        addMarkers(lng = 8.534408935776515, lat = 49.47395000213431, popup = "hier sind wir") |> 
+        setView(9.0807,49.2244, zoom=9)
+m  # Print the map
+```
+
+
+## Standorte der DHBW
+Mannheim 5900
+Heilbronn 1600
+Mosbach  3100
+Stuttgart 7000
+Karlsruhe 2970
+Erstelle eine Karte mit den Standorten und Markern mit der Anzahl der Studierenden
+
+## Welche Schritte
+
+
+```{r}
+# Erstellung der Tibble für die DHBW Standorte
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+dhbw_daten <- tibble(
+  standort = c("Mannheim", "Heilbronn", "Mosbach", "Stuttgart", "Karlsruhe"),
+  n_stud = c(5900, 1600, 3100, 7000, 2970),
+  long = c(8.4660, 9.2108, 9.0675, 9.1829, 8.4037),
+  lat = c(49.4875, 49.1427, 49.3013, 48.7758, 49.0069)
+)
+
+# Anzeige der Tibble
+dhbw_daten
+```
+
+```{r}
+m = leaflet(data = dhbw_daten) %>%
+   addTiles() %>%
+   addCircleMarkers(
+      ~long, ~lat, 
+      radius = ~n_stud/100 , 
+      #color=~ifelse(data$nn>0 , "red", "orange"),
+      stroke = TRUE, 
+      fillOpacity = 0.2,
+      popup = ~as.character(standort)
+   ) 
+m
+```
+
+
+
+## Postleitzahlen mit Geodaten
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- read_csv("./data/germ_lat_long.csv")
+```
+
+
+## Ziel
+
+m = leaflet(data = geo_dat)\|\>\
+addTiles() \|\>\
+addCircleMarkers( **\~long, \~lat,** radius=\~nn/10 , #color=\~ifelse(data\$nn\>0 , "red", "orange"), stroke = TRUE, fillOpacity = 0.2 #popup = \~as.character(name) )
+
+## view
+
+```{r}
+view(geo_dat)
+```
+
+## Zerlegen Sie die Koordinaten
+
+15 Minuten
+
+## step 1
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- janitor::clean_names(geo_dat)
+
+
+geo_dat <- geo_dat |> 
+        mutate(lat_long = str_remove(koordinaten,"Germany")) |>
+        select(-koordinaten)
+```
+
+## Wir brauchen lat und long
+
+```{r eval=FALSE}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- geo_dat |> separate_wider_delim(lat_long," ",names = c("latitude","longitude"))
+```
+
+## Wo liegt das Problem?
+
+## mal schauen
+
+Datenviewer
+
+## Lösung
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- geo_dat |> tidyr::drop_na()
+```
+
+## step 2
+
+```{r eval=FALSE}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- geo_dat |> separate_wider_delim(lat_long," ",names = c("latitude","longitude"))
+```
+
+## Nächtes Problem
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat[1,3]
+```
+
+## Zwei extra Schritte
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- geo_dat |>    
+        mutate(lat_long = str_replace_all(lat_long,"\\t"," ")) |>    
+        mutate(lat_long = str_trim(lat_long))
+```
+
+## nochmal step 2
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- geo_dat |> separate_wider_delim(lat_long," ",names = c("lat","long")) |> 
+        mutate(lat = as.numeric(lat), long = as.numeric(long))
+```
+
+## Wert hinzufügen
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+geo_dat <- geo_dat |> mutate(nn = sample(1:100, nrow(geo_dat)))
+
+```
+
+## Ergebnis
+
+```{r}
+m = leaflet(data = geo_dat) %>%
+   addTiles() %>%
+   addCircleMarkers(
+      ~long, ~lat, 
+      radius=~nn/10 , 
+      #color=~ifelse(data$nn>0 , "red", "orange"),
+      stroke = TRUE, 
+      fillOpacity = 0.2
+      #popup = ~as.character(name)
+   ) 
+m
+
+```
+
+## DHBW Standorte auf der Karte
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+library(leaflet)
+library(dplyr)
+
+dhbw_daten |>
+  leaflet() %>%
+    addTiles() %>%
+    setView(lng = 8.6, lat = 49.2, zoom = 8) %>%
+    addCircleMarkers(
+       ~long, ~lat,
+      radius = ~n_stud / 100,
+      color = ~ifelse(standort == "Stuttgart", "red", "blue"),
+      stroke = TRUE,
+      fillOpacity = 0.4,
+      popup = ~paste0("<b>", standort, "</b><br>Studierende: ", n_stud)
+     )
+```
+

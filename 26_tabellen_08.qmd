@@ -1,0 +1,347 @@
+---
+title: "Tabellen"
+author: "Peter Hahn"
+format:
+  revealjs:
+    embed-resources: true
+    theme: [default, mystyle]
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(GGally)
+library(ggthemes)
+library(forcats)
+library(gt)
+library(gtExtras)
+```
+
+## load locally
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+online <- read_csv("./data/online.csv")
+```
+
+## Tabellen
+
+Berechne mean, median, maximum und minimum Alter für jede Abteilung
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+tab <- online |> group_by(abt) |> 
+        filter(alter < 100) |> 
+        summarize(mean_age = mean(alter, na.rm = TRUE ),
+                  median_age = median(alter, na.rm = TRUE),
+                  maximum = max(alter, na.rm = TRUE),
+                  minimum = min(alter, na.rm = TRUE),
+                  Anzahl = n() )
+tab
+```
+
+## gt package
+
+![Alt text](images/get_pack.png)
+
+## better
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+library(gt)
+tab |> gt()
+```
+
+## Deutsche Kommas
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+tab |> gt() |> fmt_number(dec_mark =",")
+```
+
+## Tab_header
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+library(gt)
+tab |> gt() |>   
+        tab_header(title = "Samedi Buchungen",
+                   subtitle = "Mean und Median" ) |> 
+        fmt_number(dec_mark =",")
+```
+
+## Style mit Markdown
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- tab |> gt() |>   
+        tab_header(
+        title = md("**Samedi Buchungen**"),
+        subtitle = md("Alter *über 100* gefiltert" )) |> 
+        fmt_number(dec_mark =",")
+gt_tab    
+```
+
+## Quellnote
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_source_note(source_note = md("Export der **Samedi** Datenbank"))
+gt_tab
+```
+
+## Fussnote
+
+allgemeine Orthopädie ist clar,hip,knee,arthr
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_footnote(
+        footnote = "allgemeine Orthopädie",
+        locations = cells_body(abt, rows = c(1,2,5,6))
+    )
+gt_tab
+```
+
+## Konditionale Fußnote
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_footnote( 
+    footnote = "Meiste online Buchungen",
+    locations = cells_body(
+      columns = Anzahl,
+      rows = Anzahl == max(Anzahl)
+    )
+    )
+gt_tab
+```
+
+## Stub
+
+Neue Tabelle ohne Überschrift der Abteilung links ist der "STUB"
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- tab |> gt(rowname_col = "abt") |> 
+    fmt_number(dec_mark =",")
+gt_tab
+```
+
+## Stub benennen
+
+Der stub ist keine Spalte mehr!
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_stubhead(label = "Abteilung")
+
+gt_tab
+```
+
+## Alle Bezeichnungen wiederherstellen
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_header(
+        title = md("**Samedi Buchungen**"),
+        subtitle = md("Alter *über 100* gefiltert" )) |> 
+        fmt_number(dec_mark =",") |> 
+    tab_source_note(source_note = md("Export der **Samedi** Datenbank")) |> 
+        tab_footnote( 
+            footnote = "Meiste online Buchungen",
+            locations = cells_body(
+            columns = Anzahl,
+            rows = Anzahl == max(Anzahl)
+    )
+    )
+
+gt_tab
+```
+
+## Gruppieren
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_row_group(
+        label = "allg. Orthopädie",
+        rows = c("arthr","clar","hip","knee")
+    ) |> 
+     tab_row_group(
+        label = "Operativ",
+        rows = c("feet","hand","shoulder")
+    ) |> 
+    tab_row_group(
+        label = "Konservativ",
+        rows = c("spine")
+    )   
+gt_tab
+```
+
+## Columns spanner
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+gt_tab <- gt_tab |> 
+    tab_spanner(
+        label = "Statistik",
+        columns = c("mean_age","median_age")
+    ) |> 
+    tab_spanner(
+        label = "MAX/MIN",
+        columns = c("maximum","minimum")
+    )    
+gt_tab
+```
+
+## Summaries
+
+Wir können die Gruppierung von tab_row_group verwenden
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+gt_tab |> 
+    summary_rows(
+        groups = everything(),
+        columns = mean_age,
+        fns = list(average = "mean"),
+        side = "bottom"
+    )
+```
+
+## Make summaries
+
+modify online
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+tab1 <- online |> 
+    mutate(gruppe = case_when(
+        abt == "hand" ~ "operativ",
+        abt == "feet" ~ "operativ",
+        abt =="shoulder" ~ "operativ",
+        abt =="clar" ~"allg. Ortho", 
+        abt =="knee" ~"allg. Ortho", 
+        abt =="hip" ~"allg. Ortho",
+        abt =="arthr" ~"allg. Ortho",
+        abt == "spine" ~"konservativ"  
+    ))
+
+```
+
+```{r}
+tab1 <- tab1 |> 
+    gt()
+tab1
+```
+
+## gtextras
+
+https://jthomasmock.github.io/gtExtras/articles/plotting-with-gtExtras.html library(gtExtras)
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+online_sum <- online |> 
+    filter(alter < 100) |> 
+    group_by(abt) |> 
+    summarize(
+        mean = mean(alter),
+        sd = sd(alter),
+        alter_data = list(alter),
+        .groups = "drop"
+     )
+
+```
+
+## Density plot in lines
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+online_sum |> 
+    gt() |> 
+    gt_plt_dist(alter_data, line_color = "blue", fill_color = "red") |> 
+    fmt_number(columns = mean:sd, decimals = 1)
+```
+
+## Histogram
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+online_sum |> 
+    gt() |> 
+    gt_plt_dist(alter_data, type = "histogram", line_color = "purple", fill_color = "green") |> 
+    fmt_number(columns = mean:sd, decimals = 1)
+```
+
+## themes
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+
+online_sum |> 
+    gt() |> 
+    gt_plt_dist(alter_data, type = "histogram", line_color = "purple", fill_color = "green") |> 
+    fmt_number(columns = mean:sd, decimals = 1)  |> 
+    gt_theme_dark()
+```
+
+## alternative gt_summary()
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "code"
+library(gtsummary)
+online |> group_by(abt) |> 
+        tbl_summary()
+```
